@@ -1,13 +1,11 @@
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 public class HttpServer {
     public static void main(String[] args) {
@@ -19,6 +17,34 @@ public class HttpServer {
             while (true) {
                 try (Socket socket = serverSocket.accept()) {
                     System.out.println("New client connected!");
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                    String requestLine = reader.readLine();
+
+                    if (requestLine == null || requestLine.isEmpty()) {
+                        continue;
+                    }
+
+                    System.out.println("Received: " + requestLine);
+
+                    String[] parts = requestLine.split(" ");
+                    String method = parts[0];
+                    String path = parts[1];
+                    
+                    if (method == "GET") {
+                        String html = "<!DOCTYPE html>\n" +
+                                "<html>\n" +
+                                "<head>\n" +
+                                "    <title>My Simple HTTP Server</title>\n" +
+                                "</head>\n" +
+                                "<body>\n" +
+                                "    <h1>Hello, World!</h1>\n" +
+                                "    <p>This is a simple HTTP server.</p>\n" +
+                                "</body>\n" +
+                                "</html>";
+                    }
+
+                    
+
                 } catch (IOException e) {
                     System.err.println("Error handling client: " + e.getMessage());
                 }
@@ -27,27 +53,4 @@ public class HttpServer {
             System.err.println("Could not listen on port " + port + ": " + e.getMessage());
         }
     }
-
-    static class RequestHandler implements HttpHandler {
-        public void handle(HttpExchange exchange) throws IOException {
-            long startTime = System.currentTimeMillis();
-            String method = exchange.getRequestMethod();
-            String path = exchange.getRequestURI().getPath();
-            int statusCode = 500;
-
-
-        try {
-            if (!path.equals("/")) {
-                statusCode = 404;
-            } else if (!method.equals("GET")) {
-                statusCode = 405;
-                String response = "405 Method Not Allowed";
-            } else {
-                statusCode = 200;
-            }
-        }
-
-
-        }
-
 }
